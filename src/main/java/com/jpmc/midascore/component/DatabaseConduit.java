@@ -28,7 +28,14 @@ public class DatabaseConduit {
         recipient.getBalance().add(t.getAmount());
         userRepository.save(sender);
         userRepository.save(recipient);
-        // Assume TransactionRecord repo if needed, but balances via UserRecord
+        if (valid) {
+            // sender balance -= t.getAmount()
+            sender.getBalance().subtract(t.getAmount());
+            // recipient += amount + incentive
+            recipient.getBalance().add(t.getAmount().add(t.getIncentiveAmount()));
+            // Create/save TransactionRecord with both amounts
+        }
+
     }
 
 }

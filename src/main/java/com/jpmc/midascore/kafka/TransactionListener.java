@@ -21,5 +21,20 @@ private DatabaseConduit databaseConduit;
 
 @KafkaListener(...)
 public void handleTransaction(Transaction transaction) {
-    databaseConduit.process(transaction);  // Injects validation, balance check, persist if valid
+    databaseConduit.process(transaction);
+    try {
+        IncentiveResponse incentive = restTemplate.postForObject(
+            "http://localhost:8080/incentive", t, IncentiveResponse.class);
+        BigDecimal incAmount = (incentive != null) ? incentive.getAmount() : BigDecimal.ZERO;
+        t.setIncentiveAmount(incAmount);
+    } catch (Exception e) {
+        t.setIncentiveAmount(BigDecimal.ZERO);
+    }
+
+}
+
+public class IncentiveResponse {
+    private BigDecimal amount;
+    public BigDecimal getAmount() { return amount; }
+    public void setAmount(BigDecimal amount) { this.amount = amount; }
 }
